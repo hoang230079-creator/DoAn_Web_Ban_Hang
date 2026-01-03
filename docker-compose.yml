@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # 1. Cơ sở dữ liệu MongoDB
+  mongodb:
+    image: mongo:latest
+    container_name: doan_mongodb
+    ports:
+      - '27017:27017'
+    volumes:
+      - ./data/mongo:/data/db
+
+  # 2. Công cụ tìm kiếm ElasticSearch
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.10
+    container_name: doan_elasticsearch
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m" # Giới hạn RAM cho đỡ lag
+    ports:
+      - '9200:9200'
+    volumes:
+      - ./data/elasticsearch:/usr/share/elasticsearch/data
+
+  # 3. Giao diện quản lý Elastic (Kibana)
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.17.10
+    container_name: doan_kibana
+    ports:
+      - '5601:5601'
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
